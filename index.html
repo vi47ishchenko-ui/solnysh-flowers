@@ -1,1 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Солныш — Доставка цветов</title>
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'https://' + 'st.max.ru/js/max-web-app.js';
+      s.onload = function() {
+        if (window.WebApp) { window.WebApp.ready(); }
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f8f5; --card: #ffffff; --primary: #3b6e52; --accent: #f4b400;
+      --text: #1f2923; --muted: #68776e; --border: #dce4de; --danger: #d93025; --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 480px; }
+    .header { text-align: center; margin-bottom: 16px; }
+    .header h1 { font-size: 20px; margin: 0 0 4px; color: var(--primary); }
+    .header p { font-size: 13px; color: var(--muted); margin: 0; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .img-frame {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 280px;
+      border-radius: 10px; border: 1.5px solid var(--border); overflow: hidden;
+      margin-bottom: 10px; background: #eef3ef; cursor: zoom-in;
+    }
+    .bouquet-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .zoom-badge {
+      position: absolute; right: 8px; bottom: 8px; background: rgba(255,255,255,0.9);
+      padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text);
+    }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      z-index: 999; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 85vh; border-radius: 12px; object-fit: contain; }
+    .lightbox-close {
+      position: absolute; top: 16px; right: 16px; background: #fff; border: none;
+      width: 36px; height: 36px; border-radius: 50%; font-size: 20px; font-weight: bold; cursor: pointer;
+    }
+    .bouquet-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .bouquet-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .bouquet-footer { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-weight: 700; font-size: 16px; color: var(--primary); }
+    .btn {
+      display: inline-block; width: 100%; padding: 12px 16px; border: none;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+      text-align: center; text-decoration: none;
+    }
+    .btn-sm { width: auto; padding: 8px 14px; font-size: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { background: #b8c7be; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); color: #1f2923; margin-top: 8px; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); margin-top: 8px; }
+    .btn-ghost { background: transparent; color: var(--muted); font-size: 14px; padding: 8px; margin-bottom: 8px; width: auto; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-size: 15px; background: #fff; color: var(--text);
+    }
+    .dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .date-chip {
+      padding: 10px; border: 1.5px solid var(--border); border-radius: 10px;
+      text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff;
+    }
+    .date-chip.selected { border-color: var(--primary); background: #eaf3ed; color: var(--primary); }
+    .suggest-box { position: relative; }
+    .suggest-list {
+      position: absolute; left: 0; right: 0; top: 100%; background: #fff;
+      border: 1.5px solid var(--primary); border-top: none; border-radius: 0 0 10px 10px;
+      z-index: 100; max-height: 200px; overflow-y: auto; display: none;
+    }
+    .suggest-item { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+    .status-badge { font-size: 12px; margin-top: 6px; display: block; }
+    .status-err { color: var(--danger); }
+    .status-ok { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+  <div class="header">
+    <h1>🌻 Солныш</h1>
+    <p>Доставка свежих цветов • Щелкун, Аверино, Абрамово и округа</p>
+  </div>
+  <div id="screen-start" class="screen active">
+    <div class="card">
+      <div class="bouquet-title">Как вам удобнее заказать букет?</div>
+      <div class="bouquet-desc">Выберите готовый вариант из актуальной подборки или закажите индивидуальную сборку под ваш повод и бюджет.</div>
+      <button class="btn btn-primary" onclick="showScreen('screen-catalog')">💐 Перейти на витрину</button>
+      <button class="btn btn-accent" onclick="showScreen('screen-custom-choice')">✨ Индивидуальный заказ</button>
+    </div>
+  </div>
+  <div id="screen-catalog" class="screen">
+    <button class="btn btn-ghost" onclick="showScreen('screen-start')">← В начало</button>
+    <div id="bouquets-list"></div>
+    <div class="card" style="background: #fffdf5; border-color: #f3dfa2;">
+      <div class="bouquet-title">✨ Не нашли подходящий вариант?</div>
+      <div class="bouquet-desc">Соберём композицию под ваш повод, бюджет и любимые цветы.</div>
+      <button class="btn btn-accent" onclick="showScreen('screen-custom-choice')">Индивидуальный заказ</button>
+    </div>
+  </div>
+<body>
+  <div id="screen-custom-choice" class="screen">
+    <button class="btn btn-ghost" onclick="showScreen('screen-start')">← В начало</button>
+    <div class="card">
+      <div class="bouquet-title">Индивидуальный заказ</div>
+      <div class="bouquet-desc">Заполните короткую анкету с пожеланиями или напишите флористу напрямую.</div>
+      <button class="btn btn-primary" onclick="showScreen('screen-custom-form')">📝 Заполнить анкету</button>
+      <a id="florist-direct-link" href="#" target="_blank" class="btn btn-outline">💬 Связаться с флористом</a>
+    </div>
+  </div>
+  <div id="screen-custom-form" class="screen">
+    <button class="btn btn-ghost" onclick="showScreen('screen-custom-choice')">← Назад</button>
+    <div class="card">
+      <div class="bouquet-title">Анкета индивидуального букета</div>
+      <label>Повод (кому и по какому случаю)</label>
+      <input type="text" id="custom-occasion" placeholder="Например: День рождения мамы" />
+      <label>Пожелания по цветам и гамме</label>
+      <textarea id="custom-wishes" rows="2" placeholder="Например: нежные оттенки"></textarea>
+      <label>Ориентировочный бюджет (₽)</label>
+      <input type="text" id="custom-budget" placeholder="Например: 3 000 ₽" />
+      <button class="btn btn-primary" style="margin-top: 16px;" onclick="proceedCustomToDelivery()">Далее: выбрать доставку →</button>
+    </div>
+  </div>
+  <div id="screen-delivery" class="screen">
+    <button class="btn btn-ghost" onclick="goBackFromDelivery()">← Назад</button>
+    <div class="card">
+      <div class="bouquet-title">Оформление доставки</div>
+      <div id="selected-summary" class="bouquet-desc" style="color: var(--primary); font-weight: 600;"></div>
+      <label>1. Выберите доступную дату доставки</label>
+      <div id="dates-container" class="dates-grid"></div>
+      <a id="other-date-link" href="#" target="_blank" class="btn btn-ghost" style="font-size: 13px; padding: 6px 0; text-decoration: underline;">
+        Нужна доставка в другой день — спросить флориста
+      </a>
+      <label>2. Адрес доставки (выберите из списка Яндекса)</label>
+      <div class="suggest-box">
+        <input type="text" id="address-input" placeholder="Начните вводить: Щелкун, Ленина..." autocomplete="off" />
+        <div id="suggest-list" class="suggest-list"></div>
+      </div>
+      <span id="address-status" class="status-badge status-err">⚠ Выберите точный адрес из выпадающего списка</span>
+      <label>Уточнение для курьера (номер участка в СНТ, подъезд, код)</label>
+      <input type="text" id="address-comment" placeholder="Например: СНТ Лукоморье, уч. 42" />
+      <label>3. Телефон получателя (или ваш для связи)</label>
+      <input type="tel" id="client-phone" placeholder="+7 (___) ___-__-__" />
+      <button id="submit-order-btn" class="btn btn-primary" style="margin-top: 18px;" disabled onclick="submitOrder()">
+        Подтвердить заказ
+      </button>
+    </div>
+  </div>
+  <div id="screen-success" class="screen">
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 8px;">🌻</div>
+      <div class="bouquet-title">Заявка готова к отправке!</div>
+      <div class="bouquet-desc">Скопируйте карточку заказа и отправьте её флористу в чат MAX (+79827476550).</div>
+      <textarea id="final-order-text" rows="7" readonly style="font-size: 13px; background: #f9fbf9; margin-bottom: 12px;"></textarea>
+      <button class="btn btn-primary" onclick="copyOrderText()">📋 Скопировать заказ для отправки</button>
+      <a id="send-to-max-btn" href="#" target="_blank" class="btn btn-outline">Открыть чат в MAX</a>
+    </div>
+  </div>
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">×</button>
+    <img id="lightbox-img" src="" alt="Увеличенное фото букета" />
+  </div>
+  <script>
+    var CONFIG = {
+      YANDEX_SUGGEST_API_KEY: "ВСТАВЬТЕ_ВАШ_КЛЮЧ_ЯНДЕКС_ГЕОСАДЖЕСТА",
+      FLORIST_MAX_URL: "https://" + "max.ru",
+      AVAILABLE_DATES: [
+        "Пятница, 25 декабря",
+        "Суббота, 26 декабря",
+        "Воскресенье, 27 декабря",
+        "Среда, 30 декабря"
+      ],
+      BOUQUETS: [
+        {
+          img: "b1.jpg",
+          title: "Комплимент «Солнечный» (S)",
+          desc: "Нежный компактный букет из сезонных цветов и эвкалипта.",
+          price: "2 200 ₽"
+        },
+        {
+          img: "b2.jpg",
+          title: "Классика «Утро в саду» (M)",
+          desc: "Пышный сборный букет средней величины в дизайнерской упаковке.",
+          price: "3 500 ₽"
+        },
+        {
+          img: "b3.jpg",
+          title: "Премиум «Большое счастье» (L)",
+          desc: "Объёмный авторский букет для особого повода.",
+          price: "5 200 ₽"
+        }
+      ]
+    };
 
+    var orderState = { type: "catalog", itemTitle: "", customDetails: "", selectedDate: "", confirmedAddress: "" };
+
+    document.getElementById("florist-direct-link").href = CONFIG.FLORIST_MAX_URL;
+    document.getElementById("other-date-link").href = CONFIG.FLORIST_MAX_URL;
+    document.getElementById("send-to-max-btn").href = CONFIG.FLORIST_MAX_URL;
+
+    function openLightbox(src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    var bouquetsContainer = document.getElementById("bouquets-list");
+    CONFIG.BOUQUETS.forEach(function(b) {
+      var div = document.createElement("div");
+      div.className = "card";
+      var imgHtml = b.img
+        ? '<div class="img-frame" onclick="openLightbox(\'' + b.img + '\')">' +
+            '<img src="' + b.img + '" class="bouquet-img" alt="' + b.title + '" onerror="this.parentElement.style.display=\'none\'">' +
+            '<span class="zoom-badge">🔍 Увеличить</span>' +
+          '</div>'
+        : '';
+      div.innerHTML = imgHtml +
+        '<div class="bouquet-title">' + b.title + '</div>' +
+        '<div class="bouquet-desc">' + b.desc + '</div>' +
+        '<div class="bouquet-footer"><span class="price">' + b.price + '</span>' +
+        '<button class="btn btn-primary btn-sm" onclick="selectCatalogBouquet(\'' + b.title + ' (' + b.price + ')\')">Выбрать</button></div>';
+      bouquetsContainer.appendChild(div);
+    });
+
+    var datesContainer = document.getElementById("dates-container");
+    CONFIG.AVAILABLE_DATES.forEach(function(dateStr) {
+      var chip = document.createElement("div");
+      chip.className = "date-chip";
+      chip.textContent = dateStr;
+      chip.onclick = function() {
+        document.querySelectorAll(".date-chip").forEach(function(c) { c.classList.remove("selected"); });
+        chip.classList.add("selected");
+        orderState.selectedDate = dateStr;
+        validateForm();
+      };
+      datesContainer.appendChild(chip);
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function selectCatalogBouquet(titleWithPrice) {
+      orderState.type = "catalog";
+      orderState.itemTitle = titleWithPrice;
+      orderState.customDetails = "";
+      document.getElementById("selected-summary").textContent = "Выбрано: " + titleWithPrice;
+      showScreen("screen-delivery");
+    }
+
+    function proceedCustomToDelivery() {
+      var occasion = document.getElementById("custom-occasion").value.trim();
+      var wishes = document.getElementById("custom-wishes").value.trim();
+      var budget = document.getElementById("custom-budget").value.trim();
+      if (!occasion && !wishes) { alert("Укажите повод или пожелания к букету."); return; }
+      orderState.type = "custom";
+      orderState.itemTitle = "Индивидуальный букет";
+      orderState.customDetails = "Повод: " + (occasion || "не указан") + " | Пожелания: " + (wishes || "на вкус флориста") + " | Бюджет: " + (budget || "не указан");
+      document.getElementById("selected-summary").textContent = "Индивидуальный букет (" + (budget || "бюджет уточняется") + ")";
+      showScreen("screen-delivery");
+    }
+
+    function goBackFromDelivery() {
+      showScreen(orderState.type === "catalog" ? "screen-catalog" : "screen-custom-form");
+    }
+
+    var addrInput = document.getElementById("address-input");
+    var suggestList = document.getElementById("suggest-list");
+    var addrStatus = document.getElementById("address-status");
+    var suggestTimer = null;
+
+    addrInput.addEventListener("input", function() {
+      orderState.confirmedAddress = "";
+      addrStatus.textContent = "⚠ Выберите точный адрес из выпадающего списка";
+      addrStatus.className = "status-badge status-err";
+      validateForm();
+      var query = addrInput.value.trim();
+      clearTimeout(suggestTimer);
+      if (query.length < 3) { suggestList.style.display = "none"; return; }
+      suggestTimer = setTimeout(function() { fetchYandexSuggest(query); }, 350);
+    });
+
+    function fetchYandexSuggest(query) {
+      var apiHost = "https://" + "suggest-maps.yandex.ru/v1/suggest";
+      var url = apiHost + "?apikey=" + CONFIG.YANDEX_SUGGEST_API_KEY +
+        "&text=" + encodeURIComponent("Свердловская область, " + query) + "&ll=60.833,56.517&spn=0.8,0.8&results=6";
+
+      fetch(url)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          suggestList.innerHTML = "";
+          if (!data.results || data.results.length === 0) { suggestList.style.display = "none"; return; }
+          data.results.forEach(function(item) {
+            var fullText = item.subtitle ? (item.subtitle.text + ", " + item.title.text) : item.title.text;
+            var div = document.createElement("div");
+            div.className = "suggest-item";
+            div.textContent = fullText;
+            div.onclick = function() {
+              addrInput.value = fullText;
+              orderState.confirmedAddress = fullText;
+              suggestList.style.display = "none";
+              addrStatus.textContent = "✅ Адрес подтверждён по Яндекс Картам";
+              addrStatus.className = "status-badge status-ok";
+              validateForm();
+            };
+            suggestList.appendChild(div);
+          });
+          suggestList.style.display = "block";
+        })
+        .catch(function(e) { console.error(e); });
+    }
+
+    document.getElementById("client-phone").addEventListener("input", validateForm);
+
+    function validateForm() {
+      var phone = document.getElementById("client-phone").value.trim();
+      document.getElementById("submit-order-btn").disabled = !(orderState.selectedDate && orderState.confirmedAddress && phone.length >= 10);
+    }
+
+    function submitOrder() {
+      var comment = document.getElementById("address-comment").value.trim();
+      var phone = document.getElementById("client-phone").value.trim();
+      var lines = ["🌻 НОВЫЙ ЗАКАЗ — СОЛНЫШ", "💐 Заказ: " + orderState.itemTitle];
+      if (orderState.customDetails) { lines.push("✨ Детали: " + orderState.customDetails); }
+      lines.push("📅 Дата доставки: " + orderState.selectedDate);
+      lines.push("📍 Адрес (Яндекс): " + orderState.confirmedAddress);
+      if (comment) { lines.push("🏡 Ориентир/участок: " + comment); }
+      lines.push("📞 Телефон: " + phone);
+      document.getElementById("final-order-text").value = lines.join("\n");
+      showScreen("screen-success");
+    }
+
+    function copyOrderText() {
+      var textarea = document.getElementById("final-order-text");
+      textarea.select();
+      navigator.clipboard.writeText(textarea.value);
+      alert("Текст заказа скопирован! Вставьте его в чат с флористом (+79827476550).");
+    }
+  </script>
+</body>
+</html>
