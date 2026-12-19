@@ -174,7 +174,7 @@
   <script>
     var CONFIG = {
       YANDEX_SUGGEST_API_KEY: "10b3daee-aa98-499c-b6da-d90ae95ab7ea",
-      FLORIST_MAX_URL: "https://max.ru/u/f9LHodD0cOKbcXpV2OxSiMZI4hAzIe9imW7thssIAGt3em7ua1mxYr3Nnrk" + "max.ru",
+      FLORIST_MAX_URL: "https://" + "max.ru/u/f9LHodD0cOKbcXpV2OxSiMZI4hAzIe9imW7thssIAGt3em7ua1mxYr3Nnrk",
       AVAILABLE_DATES: [
         "Пятница, 25 декабря",
         "Суббота, 26 декабря",
@@ -350,7 +350,7 @@
       var textarea = document.getElementById("final-order-text");
       textarea.select();
       navigator.clipboard.writeText(textarea.value);
-      alert("Текст заказа скопирован! Вставьте его в чат с флористом (https://max.ru/u/f9LHodD0cOKbcXpV2OxSiMZI4hAzIe9imW7thssIAGt3em7ua1mxYr3Nnrk).");
+alert("Текст заказа скопирован! Вставьте его в чат с флористом: " + CONFIG.FLORIST_MAX_URL);
     }
   </script>
 </body>
