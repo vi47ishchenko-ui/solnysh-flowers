@@ -1,415 +1,373 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.5">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Солныш — Доставка цветов</title>
+  <script src="https://max.ru"></script>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --primary: #3b6e52;
+      --accent: #f4b400;
+      --text: #1f2923;
+      --muted: #68776e;
+      --border: #dce4de;
+      --danger: #d93025;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .header { text-align: center; margin-bottom: 16px; }
+    .header h1 { font-size: 20px; margin: 0 0 4px; color: var(--primary); }
+    .header p { font-size: 13px; color: var(--muted); margin: 0; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      margin-bottom: 12px; border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .bouquet-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .bouquet-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .bouquet-footer { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-weight: 700; font-size: 16px; color: var(--primary); }
+    .btn {
+      display: inline-block; width: 100%; padding: 12px 16px; border: none;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+      text-align: center; text-decoration: none; transition: 0.2s;
+    }
+    .btn-sm { width: auto; padding: 8px 14px; font-size: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:disabled { background: #b8c7be; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); color: #1f2923; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); margin-top: 8px; }
+    .btn-ghost { background: transparent; color: var(--muted); font-size: 14px; padding: 8px; margin-bottom: 8px; width: auto; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-size: 15px; background: #fff; color: var(--text);
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .date-chip {
+      padding: 10px; border: 1.5px solid var(--border); border-radius: 10px;
+      text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff;
+    }
+    .date-chip.selected { border-color: var(--primary); background: #eaf3ed; color: var(--primary); }
+    .suggest-box { position: relative; }
+    .suggest-list {
+      position: absolute; left: 0; right: 0; top: 100%; background: #fff;
+      border: 1.5px solid var(--primary); border-top: none; border-radius: 0 0 10px 10px;
+      z-index: 100; max-height: 200px; overflow-y: auto; display: none;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+    .suggest-item { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+    .suggest-item:hover { background: #f2f7f4; }
+    .status-badge { font-size: 12px; margin-top: 6px; display: block; }
+    .status-err { color: var(--danger); }
+    .status-ok { color: var(--primary); font-weight: 600; }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="ru"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Солныш — Доставка цветов&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Подключение MAX Bridge --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://max.ru"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #f6f8f5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--card: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--primary: #3b6e52;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--primary-hover: #2d5640;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent: #f4b400;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #1f2923;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--muted: #68776e;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: #dce4de;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--danger: #d93025;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--radius: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header { text-align: center; margin-bottom: 16px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header h1 { font-size: 20px; margin: 0 0 4px; color: var(--primary); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header p { font-size: 13px; color: var(--muted); margin: 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.screen { display: none; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.screen.active { display: block; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card); border-radius: var(--radius); padding: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 12px; border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 2px 6px rgba(0,0,0,0.03);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.bouquet-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.bouquet-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.bouquet-footer { display: flex; justify-content: space-between; align-items: center; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.price { font-weight: 700; font-size: 16px; color: var(--primary); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block; width: 100%; padding: 12px 16px; border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center; text-decoration: none; transition: 0.2s;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-sm { width: auto; padding: 8px 14px; font-size: 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary { background: var(--primary); color: #fff; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary:disabled { background: #b8c7be; cursor: not-allowed; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-accent { background: var(--accent); color: #1f2923; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); margin-top: 8px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-ghost { background: transparent; color: var(--muted); font-size: 14px; padding: 8px; margin-bottom: 8px; width: auto; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>input, select, textarea {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 15px; background: #fff; color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>input:focus, textarea:focus { outline: none; border-color: var(--primary); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-chip {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px; border: 1.5px solid var(--border); border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-chip.selected { border-color: var(--primary); background: #eaf3ed; color: var(--primary); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.suggest-box { position: relative; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.suggest-list {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: absolute; left: 0; right: 0; top: 100%; background: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1.5px solid var(--primary); border-top: none; border-radius: 0 0 10px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 100; max-height: 200px; overflow-y: auto; display: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 6px 16px rgba(0,0,0,0.1);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.suggest-item { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.suggest-item:hover { background: #f2f7f4; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-badge { font-size: 12px; margin-top: 6px; display: block; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-err { color: var(--danger); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-ok { color: var(--primary); font-weight: 600; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.divider { text-align: center; font-size: 12px; color: var(--muted); margin: 14px 0; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;h1&gt;🌻 Солныш&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;p&gt;Доставка свежих цветов • Щелкун, Аверино, Абрамово и округа&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ЭКРАН 1: ВИТРИНА + ПЕРЕХОД НА ИНДИВИДУАЛЬНЫЙ ЗАКАЗ --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-catalog" class="screen active"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="bouquets-list"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card" style="background: #fffdf5; border-color: #f3dfa2;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-title"&gt;✨ Нужен особенный букет?&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-desc"&gt;Соберём композицию под ваш повод, бюджет и любимые цветы.&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-accent" onclick="showScreen('screen-custom-choice')"&gt;Индивидуальный заказ&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ЭКРАН 2: РАЗВИЛКА ИНДИВИДУАЛЬНОГО ЗАКАЗА --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-custom-choice" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-ghost" onclick="showScreen('screen-catalog')"&gt;← Назад к витрине&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-title"&gt;Как вам удобнее оформить индивидуальный заказ?&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-desc"&gt;Вы можете заполнить короткую анкету или сразу написать флористу в чат.&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-primary" onclick="showScreen('screen-custom-form')"&gt;📝 Заполнить анкету&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;a id="florist-direct-link" href="#" target="_blank" class="btn btn-outline"&gt;💬 Связаться с флористом&lt;/a&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ЭКРАН 3: АНКЕТА ИНДИВИДУАЛЬНОГО ЗАКАЗА --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-custom-form" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-ghost" onclick="showScreen('screen-custom-choice')"&gt;← Назад&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-title"&gt;Анкета индивидуального букета&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;Повод (кому и по какому случаю)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="text" id="custom-occasion" placeholder="Например: День рождения мамы" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;Пожелания по цветам и гамме&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;textarea id="custom-wishes" rows="2" placeholder="Например: нежные оттенки, без резкого запаха"&gt;&lt;/textarea&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;Ориентировочный бюджет (₽)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="text" id="custom-budget" placeholder="Например: 3 000 ₽" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-primary" style="margin-top: 16px;" onclick="proceedCustomToDelivery()"&gt;Далее: выбрать доставку →&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ЭКРАН 4: ОФОРМЛЕНИЕ ДОСТАВКИ (СТРОГАЯ ПРОВЕРКА ЯНДЕКС) --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-delivery" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-ghost" onclick="goBackFromDelivery()"&gt;← Назад&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-title"&gt;Оформление доставки&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="selected-summary" class="bouquet-desc" style="color: var(--primary); font-weight: 600;"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;1. Выберите доступную дату доставки&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="dates-container" class="dates-grid"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;a id="other-date-link" href="#" target="_blank" class="btn btn-ghost" style="font-size: 13px; padding: 6px 0; text-decoration: underline;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>Нужна доставка в другой день — спросить флориста</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/a&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;2. Адрес доставки (выберите из списка Яндекса)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="suggest-box"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="address-input" placeholder="Начните вводить: Щелкун, Ленина..." autocomplete="off" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="suggest-list" class="suggest-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;span id="address-status" class="status-badge status-err"&gt;⚠ Выберите точный адрес из выпадающего списка&lt;/span&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;Уточнение для курьера (номер участка в СНТ, подъезд, код)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="text" id="address-comment" placeholder="Например: СНТ Лукоморье, уч. 42" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;3. Телефон получателя (или ваш для связи)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="tel" id="client-phone" placeholder="+7 (___) ___-__-__" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="submit-order-btn" class="btn btn-primary" style="margin-top: 18px;" disabled onclick="submitOrder()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>Подтвердить заказ</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ЭКРАН 5: ЗАЯВКА СФОРМИРОВАНА --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-success" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card" style="text-align: center;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size: 36px; margin-bottom: 8px;"&gt;🌻&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-title"&gt;Заявка готова к отправке!&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="bouquet-desc"&gt;Нажмите кнопку ниже, чтобы отправить карточку заказа флористу в чат MAX — мы подтвердим время и оплату.&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;textarea id="final-order-text" rows="7" readonly style="font-size: 13px; background: #f9fbf9; margin-bottom: 12px;"&gt;&lt;/textarea&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;a id="send-to-max-btn" href="#" target="_blank" class="btn btn-primary"&gt;Отправить заказ флористу в MAX&lt;/a&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-outline" onclick="copyOrderText()"&gt;Скопировать текст заказа&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// НАСТРОЙКИ МАГАЗИНА (МЕНЯЙТЕ ЗДЕСЬ ПОД СВОИ ПОСТАВКИ)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const CONFIG = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Вставьте ваш бесплатный ключ Яндекс.Геосаджеста (из кабинета developer.tech.yandex.ru)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>YANDEX_SUGGEST_API_KEY: 10b3daee-aa98-499c-b6da-d90ae95ab7ea,</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Номер флориста для перехода в чат</p>
-<p class="p1"><span class="Apple-converted-space">      </span>FLORIST_PHONE: "+79827476550",</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Плавающие даты доставки (просто меняйте этот список под новые поставки)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>AVAILABLE_DATES: [</p>
-<p class="p1"><span class="Apple-converted-space">        </span>"Пятница, 25 декабря",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>"Суббота, 26 декабря",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>"Воскресенье, 27 декабря",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>"Среда, 30 декабря"</p>
-<p class="p1"><span class="Apple-converted-space">      </span>],</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Витрина готовых букетов (замените на свои названия, составы и цены)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>BOUQUETS: [</p>
-<p class="p1"><span class="Apple-converted-space">        </span>{</p>
-<p class="p1"><span class="Apple-converted-space">          </span>id: "b1",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>title: "Комплимент «Солнечный» (S)",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>desc: "Нежный компактный букет из сезонных цветов и эвкалипта. Идеально для знака внимания.",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>price: "2 200 ₽"</p>
-<p class="p1"><span class="Apple-converted-space">        </span>},</p>
-<p class="p1"><span class="Apple-converted-space">        </span>{</p>
-<p class="p1"><span class="Apple-converted-space">          </span>id: "b2",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>title: "Классика «Утро в саду» (M)",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>desc: "Пышный сборный букет средней величины в дизайнерской упаковке с открыткой.",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>price: "3 500 ₽"</p>
-<p class="p1"><span class="Apple-converted-space">        </span>},</p>
-<p class="p1"><span class="Apple-converted-space">        </span>{</p>
-<p class="p1"><span class="Apple-converted-space">          </span>id: "b3",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>title: "Премиум «Большое счастье» (L)",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>desc: "Объёмный авторский букет для особого повода. Аквабокс и подкормка в комплекте.",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>price: "5 200 ₽"</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>]</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// ЛОГИКА ПРИЛОЖЕНИЯ (НЕ НУЖНО МЕНЯТЬ)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (window.WebApp) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>window.WebApp.ready();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let orderState = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>type: "catalog", // catalog | custom</p>
-<p class="p1"><span class="Apple-converted-space">      </span>itemTitle: "",</p>
-<p class="p1"><span class="Apple-converted-space">      </span>customDetails: "",</p>
-<p class="p1"><span class="Apple-converted-space">      </span>selectedDate: "",</p>
-<p class="p1"><span class="Apple-converted-space">      </span>confirmedAddress: "",</p>
-<p class="p1"><span class="Apple-converted-space">      </span>confirmedCoords: ""</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Инициализация ссылок на флориста</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const floristChatUrl = `https://max.ru`; // Базовый переход в MAX (номер для поиска: +79827476550)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("florist-direct-link").href = `tel:${CONFIG.FLORIST_PHONE}`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("other-date-link").href = `tel:${CONFIG.FLORIST_PHONE}`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Отрисовка витрины</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const bouquetsContainer = document.getElementById("bouquets-list");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>CONFIG.BOUQUETS.forEach(b =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const div = document.createElement("div");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>div.className = "card";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>div.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bouquet-title"&gt;${b.title}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bouquet-desc"&gt;${b.desc}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bouquet-footer"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="price"&gt;${b.price}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="btn btn-primary btn-sm" onclick="selectCatalogBouquet('${b.title} (${b.price})')"&gt;Выбрать&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>bouquetsContainer.appendChild(div);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Отрисовка доступных дат</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const datesContainer = document.getElementById("dates-container");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>CONFIG.AVAILABLE_DATES.forEach(dateStr =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const chip = document.createElement("div");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>chip.className = "date-chip";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>chip.textContent = dateStr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>chip.onclick = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.querySelectorAll(".date-chip").forEach(c =&gt; c.classList.remove("selected"));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>chip.classList.add("selected");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>orderState.selectedDate = dateStr;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>validateForm();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>datesContainer.appendChild(chip);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function showScreen(id) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll(".screen").forEach(s =&gt; s.classList.remove("active"));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById(id).classList.add("active");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>window.scrollTo(0, 0);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function selectCatalogBouquet(titleWithPrice) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.type = "catalog";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.itemTitle = titleWithPrice;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.customDetails = "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("selected-summary").textContent = "Выбрано: " + titleWithPrice;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showScreen("screen-delivery");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function proceedCustomToDelivery() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const occasion = document.getElementById("custom-occasion").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const wishes = document.getElementById("custom-wishes").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const budget = document.getElementById("custom-budget").value.trim();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!occasion &amp;&amp; !wishes) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>alert("Пожалуйста, укажите хотя бы повод или пожелания к букету.");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.type = "custom";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.itemTitle = "Индивидуальный букет";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.customDetails = `Повод: ${occasion || "не указан"} | Пожелания: ${wishes || "на вкус флориста"} | Бюджет: ${budget || "не указан"}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("selected-summary").textContent = "Индивидуальный букет (" + (budget || "бюджет уточняется") + ")";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showScreen("screen-delivery");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function goBackFromDelivery() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showScreen(orderState.type === "catalog" ? "screen-catalog" : "screen-custom-form");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// СТРОГАЯ ПРОВЕРКА АДРЕСА ЧЕРЕЗ ЯНДЕКС.ГЕОСАДЖЕСТ</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// =========================================================</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const addrInput = document.getElementById("address-input");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const suggestList = document.getElementById("suggest-list");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const addrStatus = document.getElementById("address-status");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let suggestTimer = null;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>addrInput.addEventListener("input", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Сбрасываем подтверждение, как только пользователь меняет текст руками</p>
-<p class="p1"><span class="Apple-converted-space">      </span>orderState.confirmedAddress = "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>addrStatus.textContent = "⚠ Выберите точный адрес из выпадающего списка";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>addrStatus.className = "status-badge status-err";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>validateForm();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const query = addrInput.value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>clearTimeout(suggestTimer);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (query.length &lt; 3) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>suggestList.style.display = "none";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>suggestTimer = setTimeout(() =&gt; fetchYandexSuggest(query), 350);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>async function fetchYandexSuggest(query) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Ограничиваем поиск Свердловской областью (центр — с. Щелкун: 60.833, 56.517)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const url = `https://yandex.ru{CONFIG.YANDEX_SUGGEST_API_KEY}&amp;text=${encodeURIComponent("Свердловская область, " + query)}&amp;ll=60.833,56.517&amp;spn=0.8,0.8&amp;results=6`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const res = await fetch(url);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const data = await res.json();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>suggestList.innerHTML = "";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (!data.results || data.results.length === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>suggestList.style.display = "none";</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>data.results.forEach(item =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const fullText = item.subtitle ? `${item.subtitle.text}, ${item.title.text}` : item.title.text;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const div = document.createElement("div");</p>
-<p class="p1"><span class="Apple-converted-space">          </span>div.className = "suggest-item";</p>
-<p class="p1"><span class="Apple-converted-space">          </span>div.textContent = fullText;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>div.onclick = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>addrInput.value = fullText;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>orderState.confirmedAddress = fullText;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>suggestList.style.display = "none";</p>
-<p class="p1"><span class="Apple-converted-space">            </span>addrStatus.textContent = "✅ Адрес подтверждён по Яндекс Картам";</p>
-<p class="p1"><span class="Apple-converted-space">            </span>addrStatus.className = "status-badge status-ok";</p>
-<p class="p1"><span class="Apple-converted-space">            </span>validateForm();</p>
-<p class="p1"><span class="Apple-converted-space">          </span>};</p>
-<p class="p1"><span class="Apple-converted-space">          </span>suggestList.appendChild(div);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>suggestList.style.display = "block";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} catch (e) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>console.error("Ошибка геосаджеста:", e);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("client-phone").addEventListener("input", validateForm);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function validateForm() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const phone = document.getElementById("client-phone").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const isReady = orderState.selectedDate !== "" &amp;&amp; orderState.confirmedAddress !== "" &amp;&amp; phone.length &gt;= 10;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("submit-order-btn").disabled = !isReady;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function submitOrder() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const comment = document.getElementById("address-comment").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const phone = document.getElementById("client-phone").value.trim();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>let lines = [</p>
-<p class="p1"><span class="Apple-converted-space">        </span>"🌻 НОВЫЙ ЗАКАЗ — СОЛНЫШ",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`💐 Заказ: ${orderState.itemTitle}`</p>
-<p class="p1"><span class="Apple-converted-space">      </span>];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (orderState.customDetails) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>lines.push(`✨ Детали: ${orderState.customDetails}`);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>lines.push(`📅 Дата доставки: ${orderState.selectedDate}`);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>lines.push(`📍 Адрес (Яндекс): ${orderState.confirmedAddress}`);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (comment) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>lines.push(`🏡 Ориентир/участок: ${comment}`);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>lines.push(`📞 Телефон: ${phone}`);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const finalText = lines.join("\n");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("final-order-text").value = finalText;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("send-to-max-btn").href = `https://max.ru`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>showScreen("screen-success");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function copyOrderText() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const textarea = document.getElementById("final-order-text");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>textarea.select();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>navigator.clipboard.writeText(textarea.value);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>alert("Текст заказа скопирован! Теперь вставьте его в чат с флористом (+79827476550).");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+  <div class="header">
+    <h1>🌻 Солныш</h1>
+    <p>Доставка свежих цветов • Щелкун, Аверино, Абрамово и округа</p>
+  </div>
+
+  <!-- ЭКРАН 1: ВИТРИНА + ПЕРЕХОД НА ИНДИВИДУАЛЬНЫЙ ЗАКАЗ -->
+  <div id="screen-catalog" class="screen active">
+    <div id="bouquets-list"></div>
+
+    <div class="card" style="background: #fffdf5; border-color: #f3dfa2;">
+      <div class="bouquet-title">✨ Нужен особенный букет?</div>
+      <div class="bouquet-desc">Соберём композицию под ваш повод, бюджет и любимые цветы.</div>
+      <button class="btn btn-accent" onclick="showScreen('screen-custom-choice')">Индивидуальный заказ</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: РАЗВИЛКА ИНДИВИДУАЛЬНОГО ЗАКАЗА -->
+  <div id="screen-custom-choice" class="screen">
+    <button class="btn btn-ghost" onclick="showScreen('screen-catalog')">← Назад к витрине</button>
+    <div class="card">
+      <div class="bouquet-title">Как вам удобнее оформить индивидуальный заказ?</div>
+      <div class="bouquet-desc">Вы можете заполнить короткую анкету или сразу написать флористу в чат.</div>
+      <button class="btn btn-primary" onclick="showScreen('screen-custom-form')">📝 Заполнить анкету</button>
+      <a id="florist-direct-link" href="#" target="_blank" class="btn btn-outline">💬 Связаться с флористом</a>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: АНКЕТА ИНДИВИДУАЛЬНОГО ЗАКАЗА -->
+  <div id="screen-custom-form" class="screen">
+    <button class="btn btn-ghost" onclick="showScreen('screen-custom-choice')">← Назад</button>
+    <div class="card">
+      <div class="bouquet-title">Анкета индивидуального букета</div>
+
+      <label>Повод (кому и по какому случаю)</label>
+      <input type="text" id="custom-occasion" placeholder="Например: День рождения мамы" />
+
+      <label>Пожелания по цветам и гамме</label>
+      <textarea id="custom-wishes" rows="2" placeholder="Например: нежные оттенки, без резкого запаха"></textarea>
+
+      <label>Ориентировочный бюджет (₽)</label>
+      <input type="text" id="custom-budget" placeholder="Например: 3 000 ₽" />
+
+      <button class="btn btn-primary" style="margin-top: 16px;" onclick="proceedCustomToDelivery()">Далее: выбрать доставку →</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 4: ОФОРМЛЕНИЕ ДОСТАВКИ (СТРОГАЯ ПРОВЕРКА ЯНДЕКС) -->
+  <div id="screen-delivery" class="screen">
+    <button class="btn btn-ghost" onclick="goBackFromDelivery()">← Назад</button>
+    <div class="card">
+      <div class="bouquet-title">Оформление доставки</div>
+      <div id="selected-summary" class="bouquet-desc" style="color: var(--primary); font-weight: 600;"></div>
+
+      <label>1. Выберите доступную дату доставки</label>
+      <div id="dates-container" class="dates-grid"></div>
+      <a id="other-date-link" href="#" target="_blank" class="btn btn-ghost" style="font-size: 13px; padding: 6px 0; text-decoration: underline;">
+        Нужна доставка в другой день — спросить флориста
+      </a>
+
+      <label>2. Адрес доставки (выберите из списка Яндекса)</label>
+      <div class="suggest-box">
+        <input type="text" id="address-input" placeholder="Начните вводить: Щелкун, Ленина..." autocomplete="off" />
+        <div id="suggest-list" class="suggest-list"></div>
+      </div>
+      <span id="address-status" class="status-badge status-err">⚠ Выберите точный адрес из выпадающего списка</span>
+
+      <label>Уточнение для курьера (номер участка в СНТ, подъезд, код)</label>
+      <input type="text" id="address-comment" placeholder="Например: СНТ Лукоморье, уч. 42" />
+
+      <label>3. Телефон получателя (или ваш для связи)</label>
+      <input type="tel" id="client-phone" placeholder="+7 (___) ___-__-__" />
+
+      <button id="submit-order-btn" class="btn btn-primary" style="margin-top: 18px;" disabled onclick="submitOrder()">
+        Подтвердить заказ
+      </button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 5: ЗАЯВКА СФОРМИРОВАНА -->
+  <div id="screen-success" class="screen">
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 8px;">🌻</div>
+      <div class="bouquet-title">Заявка готова к отправке!</div>
+      <div class="bouquet-desc">Нажмите кнопку ниже, чтобы отправить карточку заказа флористу в чат MAX — мы подтвердим время и оплату.</div>
+      <textarea id="final-order-text" rows="7" readonly style="font-size: 13px; background: #f9fbf9; margin-bottom: 12px;"></textarea>
+      <a id="send-to-max-btn" href="#" target="_blank" class="btn btn-primary">Отправить заказ флористу в MAX</a>
+      <button class="btn btn-outline" onclick="copyOrderText()">Скопировать текст заказа</button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      YANDEX_SUGGEST_API_KEY: 10b3daee-aa98-499c-b6da-d90ae95ab7ea,
+      FLORIST_PHONE: "+79827476550",
+      AVAILABLE_DATES: [
+        "Пятница, 25 декабря",
+        "Суббота, 26 декабря",
+        "Воскресенье, 27 декабря",
+        "Среда, 30 декабря"
+      ],
+      BOUQUETS: [
+        {
+          id: "b1",
+          title: "Комплимент «Солнечный» (S)",
+          desc: "Нежный компактный букет из сезонных цветов и эвкалипта. Идеально для знака внимания.",
+          price: "2 200 ₽"
+        },
+        {
+          id: "b2",
+          title: "Классика «Утро в саду» (M)",
+          desc: "Пышный сборный букет средней величины в дизайнерской упаковке с открыткой.",
+          price: "3 500 ₽"
+        },
+        {
+          id: "b3",
+          title: "Премиум «Большое счастье» (L)",
+          desc: "Объёмный авторский букет для особого повода. Аквабокс и подкормка в комплекте.",
+          price: "5 200 ₽"
+        }
+      ]
+    };
+
+    if (window.WebApp) {
+      window.WebApp.ready();
+    }
+
+    let orderState = {
+      type: "catalog",
+      itemTitle: "",
+      customDetails: "",
+      selectedDate: "",
+      confirmedAddress: ""
+    };
+
+    document.getElementById("florist-direct-link").href = `tel:${CONFIG.FLORIST_PHONE}`;
+    document.getElementById("other-date-link").href = `tel:${CONFIG.FLORIST_PHONE}`;
+
+    const bouquetsContainer = document.getElementById("bouquets-list");
+    CONFIG.BOUQUETS.forEach(b => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <div class="bouquet-title">${b.title}</div>
+        <div class="bouquet-desc">${b.desc}</div>
+        <div class="bouquet-footer">
+          <span class="price">${b.price}</span>
+          <button class="btn btn-primary btn-sm" onclick="selectCatalogBouquet('${b.title} (${b.price})')">Выбрать</button>
+        </div>
+      `;
+      bouquetsContainer.appendChild(div);
+    });
+
+    const datesContainer = document.getElementById("dates-container");
+    CONFIG.AVAILABLE_DATES.forEach(dateStr => {
+      const chip = document.createElement("div");
+      chip.className = "date-chip";
+      chip.textContent = dateStr;
+      chip.onclick = () => {
+        document.querySelectorAll(".date-chip").forEach(c => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        orderState.selectedDate = dateStr;
+        validateForm();
+      };
+      datesContainer.appendChild(chip);
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function selectCatalogBouquet(titleWithPrice) {
+      orderState.type = "catalog";
+      orderState.itemTitle = titleWithPrice;
+      orderState.customDetails = "";
+      document.getElementById("selected-summary").textContent = "Выбрано: " + titleWithPrice;
+      showScreen("screen-delivery");
+    }
+
+    function proceedCustomToDelivery() {
+      const occasion = document.getElementById("custom-occasion").value.trim();
+      const wishes = document.getElementById("custom-wishes").value.trim();
+      const budget = document.getElementById("custom-budget").value.trim();
+
+      if (!occasion && !wishes) {
+        alert("Пожалуйста, укажите хотя бы повод или пожелания к букету.");
+        return;
+      }
+
+      orderState.type = "custom";
+      orderState.itemTitle = "Индивидуальный букет";
+      orderState.customDetails = `Повод: ${occasion || "не указан"} | Пожелания: ${wishes || "на вкус флориста"} | Бюджет: ${budget || "не указан"}`;
+      document.getElementById("selected-summary").textContent = "Индивидуальный букет (" + (budget || "бюджет уточняется") + ")";
+      showScreen("screen-delivery");
+    }
+
+    function goBackFromDelivery() {
+      showScreen(orderState.type === "catalog" ? "screen-catalog" : "screen-custom-form");
+    }
+
+    const addrInput = document.getElementById("address-input");
+    const suggestList = document.getElementById("suggest-list");
+    const addrStatus = document.getElementById("address-status");
+    let suggestTimer = null;
+
+    addrInput.addEventListener("input", () => {
+      orderState.confirmedAddress = "";
+      addrStatus.textContent = "⚠ Выберите точный адрес из выпадающего списка";
+      addrStatus.className = "status-badge status-err";
+      validateForm();
+
+      const query = addrInput.value.trim();
+      clearTimeout(suggestTimer);
+
+      if (query.length < 3) {
+        suggestList.style.display = "none";
+        return;
+      }
+
+      suggestTimer = setTimeout(() => fetchYandexSuggest(query), 350);
+    });
+
+    async function fetchYandexSuggest(query) {
+      const url = `https://yandex.ru{CONFIG.YANDEX_SUGGEST_API_KEY}&text=${encodeURIComponent("Свердловская область, " + query)}&ll=60.833,56.517&spn=0.8,0.8&results=6`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        suggestList.innerHTML = "";
+
+        if (!data.results || data.results.length === 0) {
+          suggestList.style.display = "none";
+          return;
+        }
+
+        data.results.forEach(item => {
+          const fullText = item.subtitle ? `${item.subtitle.text}, ${item.title.text}` : item.title.text;
+          const div = document.createElement("div");
+          div.className = "suggest-item";
+          div.textContent = fullText;
+          div.onclick = () => {
+            addrInput.value = fullText;
+            orderState.confirmedAddress = fullText;
+            suggestList.style.display = "none";
+            addrStatus.textContent = "✅ Адрес подтверждён по Яндекс Картам";
+            addrStatus.className = "status-badge status-ok";
+            validateForm();
+          };
+          suggestList.appendChild(div);
+        });
+
+        suggestList.style.display = "block";
+      } catch (e) {
+        console.error("Ошибка геосаджеста:", e);
+      }
+    }
+
+    document.getElementById("client-phone").addEventListener("input", validateForm);
+
+    function validateForm() {
+      const phone = document.getElementById("client-phone").value.trim();
+      const isReady = orderState.selectedDate !== "" && orderState.confirmedAddress !== "" && phone.length >= 10;
+      document.getElementById("submit-order-btn").disabled = !isReady;
+    }
+
+    function submitOrder() {
+      const comment = document.getElementById("address-comment").value.trim();
+      const phone = document.getElementById("client-phone").value.trim();
+
+      let lines = [
+        "🌻 НОВЫЙ ЗАКАЗ — СОЛНЫШ",
+        `💐 Заказ: ${orderState.itemTitle}`
+      ];
+      if (orderState.customDetails) {
+        lines.push(`✨ Детали: ${orderState.customDetails}`);
+      }
+      lines.push(`📅 Дата доставки: ${orderState.selectedDate}`);
+      lines.push(`📍 Адрес (Яндекс): ${orderState.confirmedAddress}`);
+      if (comment) {
+        lines.push(`🏡 Ориентир/участок: ${comment}`);
+      }
+      lines.push(`📞 Телефон: ${phone}`);
+
+      const finalText = lines.join("\n");
+      document.getElementById("final-order-text").value = finalText;
+      document.getElementById("send-to-max-btn").href = `https://max.ru`;
+      showScreen("screen-success");
+    }
+
+    function copyOrderText() {
+      const textarea = document.getElementById("final-order-text");
+      textarea.select();
+      navigator.clipboard.writeText(textarea.value);
+      alert("Текст заказа скопирован! Теперь вставьте его в чат с флористом (+79827476550).");
+    }
+  </script>
 </body>
 </html>
